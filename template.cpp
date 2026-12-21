@@ -15,11 +15,9 @@
 
 #include <bits/stdc++.h>
 
-#include <algorithm>
-#include <cmath>
 #include <ext/pb_ds/assoc_container.hpp>
 #include <ext/pb_ds/tree_policy.hpp>
-#include <vector>
+
 using namespace std;
 using namespace __gnu_pbds;
 template <class T>
@@ -100,6 +98,7 @@ long long DivisorsCounter(long long n) {
   }
   return cnt;
 }
+
 long long count1(long long n) {
   long long cnt = 0;
   while (n > 0) {
@@ -109,6 +108,7 @@ long long count1(long long n) {
   }
   return cnt;
 }
+
 long long PrimeDivisorsCounter(long long x) {
   long long cnt = 0;
   for (long long i = 2; i * i <= x; i++)
@@ -125,21 +125,20 @@ long long PrimeDivisorsCounter(long long x) {
   return cnt;
 }
 
-const int N = 1e8;
-vector<int> sieve() {
-  vector<bool> prime(N, 1);
-  vector<int> v;
+const int N = 1e7 + 9;
+vector<bool> prime(N, 1);
+vector<int> v;
+void sieve() {
+  prime[0] = prime[1] = 0;
   for (int i = 2; i * i < N; i++) {
     if (prime[i] == 1) {
       for (int j = i * i; j < N; j += i)
         prime[j] = false;
     }
   }
-  for (long long i = 1; i < N; i++) {
+  for (long long i = 0; i < N; i++)
     if (prime[i])
       v.push_back(i);
-  }
-  return v;
 }
 
 long long maxSubArraySum(long long x, long long n, vector<long long> v) {
@@ -151,6 +150,7 @@ long long maxSubArraySum(long long x, long long n, vector<long long> v) {
   }
   return res;
 }
+
 long long minSubArraySum(long long x, long long n, vector<long long> v) {
   long long minEnding = v[0], res = 0;
   for (long long i = 0; i < n; i++) {
@@ -159,18 +159,139 @@ long long minSubArraySum(long long x, long long n, vector<long long> v) {
   }
   return res;
 }
-void Divisors(long long n) {
+vector<long long> Divisors(long long n) {
+  vector<long long> v;
   for (long long f = 1; f * f <= n; f++) {
     if (n % f == 0) {
       if (sqrt(n) == (long long)sqrt(n) && sqrt(n) == f)
-        cout << f << sp;
+        v.push_back(f);
       else
-        cout << f << sp << n / f << sp;
+        v.push_back(f), v.push_back(n / f);
+    }
+  }
+  return v;
+}
+
+bool Evil(long long n) {
+  if (to_string(n).find('0') != string::npos)
+    return 0;
+  long long res = 1;
+  while (res <= n / 10) {
+    res *= 10;
+  }
+  while (res > 1) {
+    if (prime[n % res] != 1)
+      return 0;
+    res /= 10;
+  }
+  return 1;
+}
+
+// long long evil[N]{};
+// void cntEvil() {
+// evil[0] = evil[1] = 0;
+// for (long long i = 1; i < N; i++) {
+// evil[i] = evil[i - 1];
+// if (prime[i])
+// evil[i] += Evil(i);
+//}
+//}
+
+void PrimeFactorization(int n) {
+  if (n == 1) {
+    printf("%d", 1);
+    return;
+  }
+  if (prime[n]) {
+    printf("%d", 1);
+    printf("%s", " x ");
+    printf("%d", n);
+    return;
+  }
+  printf("%d", 1);
+  int i = 0;
+  while (n > 1 && v[i] * v[i] <= n) {
+    if (n % v[i] == 0)
+      printf("%s", " x ");
+    if (n % v[i] == 0)
+      n /= v[i], printf("%d", v[i]);
+    else
+      i++;
+  }
+  if (n > 1)
+    printf(" x %d", n);
+}
+const int M = 1e3 + 7;
+vector<long long> t(M, 2);
+void cntFactorsSieve() {
+  t[0] = t[1] = 1;
+  for (long long i = 2; i < M; i++) {
+    for (long long j = 2 * i; j < M; j += i)
+      t[j]++;
+  }
+}
+void cntFactorsSievePrefix() {
+  for (long long i = 1; i < M; i++) {
+    t[i] += t[i - 1] - 1;
+  }
+}
+vector<long long> NODS(M, 2);
+void numberOfCommonDivsorsSieve() {
+  NODS[0] = NODS[1] = 1;
+  for (long long i = 2; i < M; i++) {
+    for (long long j = 2 * i; j < M; j += i) {
+      NODS[j]++;
     }
   }
 }
+int max(int a, int b) {
+  if (a >= b)
+    return a;
+  else
+    return b;
+}
+bool isPowerOf2(long long n) { return count1(n) == 1; }
+long long DivisorsSummation(long long n) {
+  long long res = 1;
+  for (long long i = 2; i * i <= n; i++) {
+    if (!(n % i)) {
+      if (i == n / i)
+        res += i;
+      else
+        res += i, res += (n / i);
+    }
+  }
+  return res;
+}
+bool checkBit(long long n, long long i) { return (n & (1LL << i)); }
+long long setBit(long long n, long long i) { return n | (1LL << i); }
+
+long long fib(long long n) {
+  if (n == 1)
+    return 1;
+  return fib(n - 1) + fib(n - 2);
+}
+vector<long long> truncate(long long n) {
+  vector<long long> truncates;
+  while (true) {
+    string s = to_string(n);
+    int acc = s[0] - '0';
+
+    while (acc * 10 < n)
+      acc *= 10;
+    n -= acc;
+    if (n == 0)
+      break;
+    truncates.push_back(n);
+  }
+  return truncates;
+}
 //------------Solve------------/
-void solve() {}
+void solve() {
+  long long n;
+  cin >> n;
+  cout << fib(n) << '\n';
+}
 //---------Main---------//
 
 int main() {
@@ -178,9 +299,13 @@ int main() {
   cin.tie(nullptr);
   cout.tie(nullptr);
   int t = 1;
-  // cin >> t;
+  cin >> t;
+  // numberOfCommonDivsorsSieve();
+  // sieve();
+  // cntFactorsSieve();
+  // cntFactorsSievePrefix();
   while (t--) {
     solve();
-    // cout << nl;
+    cout << nl;
   }
 }
